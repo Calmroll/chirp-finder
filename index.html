@@ -48,7 +48,7 @@ section{margin-top:32px}li{margin-bottom:6px}
 <circle cx="150" cy="150" r="42" fill="#ddd6d3"/><circle cx="149" cy="148" r="39" fill="#f8f5f4"/>
 <circle id="led" cx="150" cy="150" r="9" fill="#b9aeaa"/></svg>
 <div><h1>Chirp finder</h1><p id="msg" aria-live="polite">Find the beeping alarm by comparing how loud it is in each room.</p><p id="sub"></p>
-<div class="acts"><button id="go">Turn on microphone</button><button id="test" class="q" hidden>Test with a beep</button></div>
+<div class="acts"><button id="go">Turn on microphone</button><button id="test" class="q" hidden>Test with a beep</button><button id="save" class="q">Save as app</button></div>
 <div id="warn"></div></div></div></header>
 <main>
 <aside><p><strong>In an emergency, get out and call 911 (or your local emergency number). This is not a safety device and does not detect smoke, fire or carbon monoxide.</strong></p><p><strong>Use at your own risk. CalmRoll is not liable.</strong> <a href="#disclaimer">Read the full disclaimer</a></p></aside>
@@ -56,7 +56,7 @@ section{margin-top:32px}li{margin-bottom:6px}
 <ul id="rooms"></ul>
 <form id="add"><input id="name" aria-label="Room name" placeholder="Add a room" maxlength="40" autocomplete="off"><button>Add</button></form>
 <div class="acts"><button id="undo">Undo last reading</button><button id="clear">Clear readings</button></div>
-<section id="app"><h2>Save it as an app</h2><p id="how">In your browser menu, choose Install app or Add to Home Screen.</p><button id="install" hidden>Install app</button></section>
+<section id="app"><h2>Save it as an app</h2><p id="how">In your browser menu, choose Install app or Add to Home Screen.</p><button id="install" hidden>Install app</button><button id="copy" hidden>Copy link for Safari</button></section>
 <section><h2>Get a clear answer</h2><ul><li>Close the doors between rooms if you can. It makes the difference much bigger.</li><li>Hold the phone the same way each time, with the microphone uncovered, and stay quiet.</li><li>If two rooms are close, take another reading in each. The alarm may be in the hall between them.</li><li>Check forgotten alarms too: closets, attic, basement, drawers, and carbon monoxide alarms.</li></ul></section>
 <section><h2>Know the difference</h2><p>One short chirp every 30 to 60 seconds usually means a low battery or an alarm at the end of its life. Repeated sets of three or four loud beeps mean smoke or carbon monoxide: get out and call 911 or your local emergency number.</p><p>This page does not detect smoke or gas. It listens for high beeps, about 2,000 to 4,500 Hz. Sound is measured on your phone and is never recorded or sent.</p></section>
 <section id="disclaimer"><h2>Disclaimer</h2>
@@ -66,8 +66,8 @@ section{margin-top:32px}li{margin-bottom:6px}
 </main>
 <script>{
 const $=i=>document.getElementById(i),KEY='chirp-finder-1';
-let S={rooms:['Kitchen','Hallway','Living room','Bedroom 1','Bedroom 2','Basement'],reads:[],gap:0,draft:''};
-try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.rooms)&&Array.isArray(o.reads))S={...S,...o}}catch{}
+let S={rooms:['Kitchen','Hallway','Living room','Bedroom 1','Bedroom 2','Basement','Attic','Garage'],reads:[],gap:0,draft:'',v:2};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.rooms)&&Array.isArray(o.reads)){if(o.v!==2)for(const r of['Attic','Garage'])if(!o.rooms.some(x=>x.toLowerCase()===r.toLowerCase()))o.rooms.push(r);S={...S,...o,v:2}}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 let here=null,ctx,stream,timer,an,last=0,testing=0,beeps=[];
 $('vents').innerHTML=[...Array(24)].map((_,i)=>`<path d="M150 ${i%2?66:62}V${i%2?90:94}" transform="rotate(${i*15} 150 150)"/>`).join('');
@@ -146,11 +146,18 @@ $('undo').onclick=()=>{S.reads.pop();save();render()};
 $('clear').onclick=()=>{S.reads=[];S.gap=0;save();render()};
 $('calm').onclick=()=>{beeps=[];$('danger').hidden=true};
 setInterval(()=>{if(stream&&here&&last)$('sub').textContent=`Last chirp ${Math.round((Date.now()-last)/1000)} s ago`+(S.gap?`, usually every ${Math.round(S.gap)} s`:'')},1000);
-if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('app').hidden=true;
-if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))$('how').textContent='Tap the Share button in your browser, then choose Add to Home Screen. You may need to scroll down or tap More to find it.';
+const hideApp=()=>{$('app').hidden=$('save').hidden=true};
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)hideApp();
+const UA=navigator.userAgent;
+if(/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){
+ const other=/EdgiOS/.test(UA)?'Edge':/CriOS/.test(UA)?'Chrome':/FxiOS/.test(UA)?'Firefox':'';
+ $('how').textContent=(other?`${other} may not offer this on iPhone or iPad, so use Safari. Copy the link, paste it into Safari, then t`:'T')+'ap the Share button and choose Add to Home Screen. You may need to scroll down or tap More to find it.';
+ $('copy').hidden=!other}
+$('copy').onclick=async()=>{const u=location.origin+location.pathname;try{await navigator.clipboard.writeText(u);$('copy').textContent='Link copied'}catch{$('how').textContent='Open this address in Safari: '+u}};
 let ask;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('how').textContent='Add Chirp finder to your device. It also works offline.';$('install').hidden=false});
+$('save').onclick=()=>ask?$('install').click():$('app').scrollIntoView({block:'center'});
 $('install').onclick=async()=>{const p=ask;ask=null;$('install').hidden=true;if(!p)return;p.prompt();const{outcome}=await p.userChoice;if(outcome!=='accepted')$('how').textContent='You can still install it later from your browser menu.'};
-addEventListener('appinstalled',()=>{$('app').hidden=true});
+addEventListener('appinstalled',hideApp);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 render()}</script></body></html>
