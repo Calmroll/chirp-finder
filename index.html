@@ -3,6 +3,9 @@
 <title>Chirp finder</title>
 <meta name="claude:search" content="A phone tool for finding which smoke alarm is beeping with a low battery. You pick the room you are in, it listens through the microphone for one chirp, then ranks rooms by how loud the chirp was. Bright red page with a large white smoke alarm that reacts to sound. Also called a beep locator, smoke detector finder or hot and cold sound meter.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#cf2a10"><meta name="apple-mobile-web-app-title" content="Chirp finder">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--red:light-dark(#cf2a10,#8a1a09);--bg:light-dark(#fff,#1b0f0d);--ink:light-dark(#211412,#fbeeeb);--soft:light-dark(#fbe3de,#3a1d18);--bar:light-dark(#cf2a10,#ff7a5f);--mut:light-dark(#6b4f4a,#cfaea7)}
@@ -53,6 +56,7 @@ section{margin-top:32px}li{margin-bottom:6px}
 <ul id="rooms"></ul>
 <form id="add"><input id="name" aria-label="Room name" placeholder="Add a room" maxlength="40" autocomplete="off"><button>Add</button></form>
 <div class="acts"><button id="undo">Undo last reading</button><button id="clear">Clear readings</button></div>
+<section id="app"><h2>Save it as an app</h2><p id="how">In your browser menu, choose Install app or Add to Home Screen.</p><button id="install" hidden>Install app</button></section>
 <section><h2>Get a clear answer</h2><ul><li>Close the doors between rooms if you can. It makes the difference much bigger.</li><li>Hold the phone the same way each time, with the microphone uncovered, and stay quiet.</li><li>If two rooms are close, take another reading in each. The alarm may be in the hall between them.</li><li>Check forgotten alarms too: closets, attic, basement, drawers, and carbon monoxide alarms.</li></ul></section>
 <section><h2>Know the difference</h2><p>One short chirp every 30 to 60 seconds usually means a low battery or an alarm at the end of its life. Repeated sets of three or four loud beeps mean smoke or carbon monoxide: get out and call 911 or your local emergency number.</p><p>This page does not detect smoke or gas. It listens for high beeps, about 2,000 to 4,500 Hz. Sound is measured on your phone and is never recorded or sent.</p></section>
 <section id="disclaimer"><h2>Disclaimer</h2>
@@ -142,4 +146,11 @@ $('undo').onclick=()=>{S.reads.pop();save();render()};
 $('clear').onclick=()=>{S.reads=[];S.gap=0;save();render()};
 $('calm').onclick=()=>{beeps=[];$('danger').hidden=true};
 setInterval(()=>{if(stream&&here&&last)$('sub').textContent=`Last chirp ${Math.round((Date.now()-last)/1000)} s ago`+(S.gap?`, usually every ${Math.round(S.gap)} s`:'')},1000);
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('app').hidden=true;
+if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))$('how').textContent='Tap the Share button in your browser, then choose Add to Home Screen. You may need to scroll down or tap More to find it.';
+let ask;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('how').textContent='Add Chirp finder to your device. It also works offline.';$('install').hidden=false});
+$('install').onclick=async()=>{const p=ask;ask=null;$('install').hidden=true;if(!p)return;p.prompt();const{outcome}=await p.userChoice;if(outcome!=='accepted')$('how').textContent='You can still install it later from your browser menu.'};
+addEventListener('appinstalled',()=>{$('app').hidden=true});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 render()}</script></body></html>

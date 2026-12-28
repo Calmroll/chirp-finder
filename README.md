@@ -4,7 +4,7 @@ Find which smoke alarm is beeping with a low battery. Pick the room you are in, 
 
 Open it on a phone: https://calmroll.github.io/chirp-finder/
 
-- One file, `index.html`, with no build step.
+- The app is `index.html`, with no build step. `manifest.webmanifest`, `sw.js` and the icons let it be installed and used offline.
 - Sound is measured in the browser and is never recorded or sent.
 - It listens for beeps of about 2,000 to 4,500 Hz, so it misses low-tone alarms.
 
