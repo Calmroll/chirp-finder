@@ -33,9 +33,10 @@ main{padding:28px max(5vw,16px) 48px}@media(min-width:1000px){main{padding-inlin
 .x{width:44px;padding:0;background:none;color:var(--mut);font-size:22px}
 form{display:flex;gap:8px}input{flex:1;border:2px solid var(--mut);background:none;color:inherit;padding:0 12px;font-size:16px}
 #danger{background:#211412;color:#fff;padding:20px max(5vw,16px);font-size:20px;font-weight:600}
+aside{border:2px solid var(--bar);border-radius:10px;padding:14px 16px;margin-bottom:28px}aside p{margin:0 0 6px}aside p:last-child{margin:0}a{color:inherit}
 section{margin-top:32px}li{margin-bottom:6px}
 </style></head><body>
-<div id="danger" role="alert" hidden><p>Several beeps close together. This may be a real smoke or carbon monoxide alarm. Get everyone outside, then call emergency services.</p><button id="calm">It was only a chirp</button></div>
+<div id="danger" role="alert" hidden><p>Several beeps close together. This may be a real smoke or carbon monoxide alarm. Get everyone outside, then call 911 or your local emergency number.</p><button id="calm">It was only a chirp</button></div>
 <header><div>
 <svg viewBox="0 0 300 300" aria-hidden="true">
 <circle class="ring" cx="150" cy="150" r="116"/><circle class="ring" cx="150" cy="150" r="130"/><circle class="ring" cx="150" cy="150" r="144"/>
@@ -47,12 +48,17 @@ section{margin-top:32px}li{margin-bottom:6px}
 <div class="acts"><button id="go">Turn on microphone</button><button id="test" class="q" hidden>Test with a beep</button></div>
 <div id="warn"></div></div></div></header>
 <main>
+<aside><p><strong>In an emergency, get out and call 911 (or your local emergency number). This is not a safety device and does not detect smoke, fire or carbon monoxide.</strong></p><p><strong>Use at your own risk. CalmRoll is not liable.</strong> <a href="#disclaimer">Read the full disclaimer</a></p></aside>
 <h2 id="verdict">Which room are you in?</h2><p id="why">Stand in the middle, tap the room, hold the phone at chest height and wait for one chirp.</p>
 <ul id="rooms"></ul>
 <form id="add"><input id="name" aria-label="Room name" placeholder="Add a room" maxlength="40" autocomplete="off"><button>Add</button></form>
 <div class="acts"><button id="undo">Undo last reading</button><button id="clear">Clear readings</button></div>
 <section><h2>Get a clear answer</h2><ul><li>Close the doors between rooms if you can. It makes the difference much bigger.</li><li>Hold the phone the same way each time, with the microphone uncovered, and stay quiet.</li><li>If two rooms are close, take another reading in each. The alarm may be in the hall between them.</li><li>Check forgotten alarms too: closets, attic, basement, drawers, and carbon monoxide alarms.</li></ul></section>
-<section><h2>Know the difference</h2><p>One short chirp every 30 to 60 seconds usually means a low battery or an alarm at the end of its life. Repeated sets of three or four loud beeps mean smoke or carbon monoxide: get out and call for help.</p><p>This page does not detect smoke or gas. It listens for high beeps, about 2,000 to 4,500 Hz. Sound is measured on your phone and is never recorded or sent.</p></section>
+<section><h2>Know the difference</h2><p>One short chirp every 30 to 60 seconds usually means a low battery or an alarm at the end of its life. Repeated sets of three or four loud beeps mean smoke or carbon monoxide: get out and call 911 or your local emergency number.</p><p>This page does not detect smoke or gas. It listens for high beeps, about 2,000 to 4,500 Hz. Sound is measured on your phone and is never recorded or sent.</p></section>
+<section id="disclaimer"><h2>Disclaimer</h2>
+<p><strong>If you suspect a fire, smoke or carbon monoxide, leave the building immediately and call 911 or your local emergency number from outside. Do not stay inside to use this page.</strong></p>
+<p><strong>Chirp finder is only a convenience for locating a low-battery chirp. It is not a smoke alarm, carbon monoxide alarm or safety device, and it does not replace working alarms or professional advice. Its results can be wrong. Never ignore, disable or remove an alarm because of what this page shows.</strong></p>
+<p><strong>This page is provided "as is", without warranties of any kind. You use it entirely at your own risk and responsibility. To the fullest extent permitted by law, CalmRoll is not liable for any injury, loss, damage or other claim arising from its use or from being unable to use it.</strong></p></section>
 </main>
 <script>{
 const $=i=>document.getElementById(i),KEY='chirp-finder-1';

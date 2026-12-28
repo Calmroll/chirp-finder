@@ -7,4 +7,11 @@ Open it on a phone: https://calmroll.github.io/chirp-finder/
 - One file, `index.html`, with no build step.
 - Sound is measured in the browser and is never recorded or sent.
 - It listens for beeps of about 2,000 to 4,500 Hz, so it misses low-tone alarms.
-- It is not a safety device and does not detect smoke or gas. If an alarm sounds repeated sets of three or four beeps, get out and call emergency services.
+
+## Disclaimer
+
+**In an emergency, or if you suspect a fire, smoke or carbon monoxide, leave the building immediately and call 911 or your local emergency number from outside.**
+
+**Chirp finder is not a smoke alarm, carbon monoxide alarm or safety device, and it does not replace working alarms or professional advice. Its results can be wrong. Never ignore, disable or remove an alarm because of what it shows.**
+
+**It is provided "as is", without warranties of any kind. You use it entirely at your own risk and responsibility. To the fullest extent permitted by law, CalmRoll is not liable for any injury, loss, damage or other claim arising from its use or from being unable to use it.**
