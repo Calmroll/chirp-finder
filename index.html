@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Chirp finder</title>
+<meta name="claude:search" content="A phone tool for finding which smoke alarm is beeping with a low battery. You pick the room you are in, it listens through the microphone for one chirp, then ranks rooms by how loud the chirp was. Bright red page with a large white smoke alarm that reacts to sound. Also called a beep locator, smoke detector finder or hot and cold sound meter.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--red:light-dark(#cf2a10,#8a1a09);--bg:light-dark(#fff,#1b0f0d);--ink:light-dark(#211412,#fbeeeb);--soft:light-dark(#fbe3de,#3a1d18);--bar:light-dark(#cf2a10,#ff7a5f);--mut:light-dark(#6b4f4a,#cfaea7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--red);color:#fff;padding:24px max(5vw,16px) 28px}
+header>div,main{max-width:960px;margin:auto}
+header>div{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+h1{font-size:34px;font-weight:800;line-height:1.05;margin:0 0 12px}h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+p{margin:0 0 12px;max-width:62ch}
+#msg{font-size:20px;line-height:1.35;font-weight:600;min-height:2.7em}
+#sub{min-height:1.5em;margin:0}
+svg{display:block;width:min(46vw,250px);margin:auto}
+.ring{fill:none;stroke:#fff;stroke-width:3;opacity:0}
+button,input{font:inherit;min-height:44px;border-radius:10px}
+button{cursor:pointer;border:0;padding:0 18px;font-weight:600;background:var(--soft);color:var(--ink)}
+header button{background:#fff;color:#a51f0a}header button.q{background:none;color:#fff;border:2px solid #fff}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 10px}
+main{padding:28px max(5vw,16px) 48px}@media(min-width:1000px){main{padding-inline:0}}
+#rooms{list-style:none;padding:0;margin:16px 0}
+#rooms li{display:flex;gap:8px;margin-bottom:8px}
+.room{flex:1;position:relative;overflow:hidden;min-height:60px;padding:8px 14px;text-align:start;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px}
+.room[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--bar)}
+.room b{font-size:18px;overflow-wrap:anywhere}.room span{font-weight:400}
+.room i{position:absolute;left:0;bottom:0;height:7px;background:var(--bar)}
+.x{width:44px;padding:0;background:none;color:var(--mut);font-size:22px}
+form{display:flex;gap:8px}input{flex:1;border:2px solid var(--mut);background:none;color:inherit;padding:0 12px;font-size:16px}
+#danger{background:#211412;color:#fff;padding:20px max(5vw,16px);font-size:20px;font-weight:600}
+section{margin-top:32px}li{margin-bottom:6px}
+</style></head><body>
+<div id="danger" role="alert" hidden><p>Several beeps close together. This may be a real smoke or carbon monoxide alarm. Get everyone outside, then call emergency services.</p><button id="calm">It was only a chirp</button></div>
+<header><div>
+<svg viewBox="0 0 300 300" aria-hidden="true">
+<circle class="ring" cx="150" cy="150" r="116"/><circle class="ring" cx="150" cy="150" r="130"/><circle class="ring" cx="150" cy="150" r="144"/>
+<circle cx="156" cy="160" r="102" fill="#000" opacity=".22"/><circle cx="150" cy="150" r="102" fill="#e4dfdc"/><circle cx="149" cy="147" r="98" fill="#fff"/>
+<g id="vents" stroke="#8d8481" stroke-width="5" stroke-linecap="round"></g>
+<circle cx="150" cy="150" r="42" fill="#ddd6d3"/><circle cx="149" cy="148" r="39" fill="#f8f5f4"/>
+<circle id="led" cx="150" cy="150" r="9" fill="#b9aeaa"/></svg>
+<div><h1>Chirp finder</h1><p id="msg" aria-live="polite">Find the beeping alarm by comparing how loud it is in each room.</p><p id="sub"></p>
+<div class="acts"><button id="go">Turn on microphone</button><button id="test" class="q" hidden>Test with a beep</button></div>
+<div id="warn"></div></div></div></header>
+<main>
+<h2 id="verdict">Which room are you in?</h2><p id="why">Stand in the middle, tap the room, hold the phone at chest height and wait for one chirp.</p>
+<ul id="rooms"></ul>
+<form id="add"><input id="name" aria-label="Room name" placeholder="Add a room" maxlength="40" autocomplete="off"><button>Add</button></form>
+<div class="acts"><button id="undo">Undo last reading</button><button id="clear">Clear readings</button></div>
+<section><h2>Get a clear answer</h2><ul><li>Close the doors between rooms if you can. It makes the difference much bigger.</li><li>Hold the phone the same way each time, with the microphone uncovered, and stay quiet.</li><li>If two rooms are close, take another reading in each. The alarm may be in the hall between them.</li><li>Check forgotten alarms too: closets, attic, basement, drawers, and carbon monoxide alarms.</li></ul></section>
+<section><h2>Know the difference</h2><p>One short chirp every 30 to 60 seconds usually means a low battery or an alarm at the end of its life. Repeated sets of three or four loud beeps mean smoke or carbon monoxide: get out and call for help.</p><p>This page does not detect smoke or gas. It listens for high beeps, about 2,000 to 4,500 Hz. Sound is measured on your phone and is never recorded or sent.</p></section>
+</main>
+<script>{
+const $=i=>document.getElementById(i),KEY='chirp-finder-1';
+let S={rooms:['Kitchen','Hallway','Living room','Bedroom 1','Bedroom 2','Basement'],reads:[],gap:0,draft:''};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.rooms)&&Array.isArray(o.reads))S={...S,...o}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+let here=null,ctx,stream,timer,an,last=0,testing=0,beeps=[];
+$('vents').innerHTML=[...Array(24)].map((_,i)=>`<path d="M150 ${i%2?66:62}V${i%2?90:94}" transform="rotate(${i*15} 150 150)"/>`).join('');
+const med=a=>{a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+const say=(m,s='')=>{$('msg').textContent=m;$('sub').textContent=s};
+const waiting=()=>say(here?`Listening in ${here}. Stay still until it chirps.`:'Now tap the room you are standing in.');
+function render(){
+ const sc=S.rooms.map(r=>{const a=S.reads.filter(x=>x.room===r);return{r,n:a.length,db:a.length?med(a.map(x=>x.db)):null,clip:a.some(x=>x.clip)}});
+ const rk=sc.filter(x=>x.n).sort((a,b)=>b.db-a.db),top=rk[0];
+ $('rooms').replaceChildren(...sc.map(x=>{
+  const li=document.createElement('li'),b=document.createElement('button'),n=document.createElement('b'),v=document.createElement('span'),d=document.createElement('button');
+  b.className='room';b.setAttribute('aria-pressed',here===x.r);n.textContent=x.r;
+  const off=top&&x.n?Math.round(top.db-x.db):0;
+  v.textContent=here===x.r&&stream?'Listening…':x.n?(x===top?'Loudest':off?`${off} dB quieter`:'About the same'):'Not checked';
+  b.append(n,v);if(x.n){const i=document.createElement('i');i.style.width=Math.max(4,100-(top.db-x.db)*2.5)+'%';b.append(i)}
+  b.onclick=()=>{here=here===x.r?null:x.r;stream?waiting():say('Turn on the microphone to start listening.');render()};
+  d.className='x';d.textContent='×';d.setAttribute('aria-label','Remove '+x.r);
+  d.onclick=()=>{S.rooms=S.rooms.filter(r=>r!==x.r);S.reads=S.reads.filter(q=>q.room!==x.r);if(here===x.r)here=null;save();render()};
+  li.append(b,d);return li}));
+ let t='Which room are you in?',w='Stand in the middle, tap the room, hold the phone at chest height and wait for one chirp.';
+ if(rk.length===1){t='One room checked';w='Go to the next room and tap it. Two or more rooms are needed to compare.'}
+ if(rk.length>1){const g=top.db-rk[1].db;
+  if(g<3||(top.clip&&rk[1].clip)){t=`Too close to call: ${top.r} or ${rk[1].r}`;w='Take another reading in each, with doors closed, and check any hall between them.'}
+  else{t=(g<6?'Probably ':'Most likely ')+top.r;w=`${Math.round(g)} dB louder than ${rk[1].r}. `+(rk.length<S.rooms.length?'Check the remaining rooms to be sure.':'Look there first.')}}
+ $('verdict').textContent=t;$('why').textContent=w;$('undo').disabled=$('clear').disabled=!S.reads.length}
+function heard(e){
+ const now=Date.now();
+ if(now<testing){testing=0;say('The microphone heard the test beep.','It works. Tap a room and wait for the real chirp.');return}
+ beeps=beeps.filter(t=>now-t<4500);beeps.push(now);
+ if(beeps.length>=3){S.reads=S.reads.filter(r=>now-r.t>6000);here=null;say("Readings from those beeps were discarded.");save();render();$("danger").hidden=false;scrollTo(0,0);return}
+ const prev=S.reads.at(-1);
+ if(prev&&now-prev.t<3000){if(e.db>prev.db){prev.db=e.db;save();render()}return}
+ const ref=S.reads.length?med(S.reads.map(r=>r.hz)):0;
+ if(ref&&Math.abs(e.hz-ref)>200){$('sub').textContent=`Ignored a ${Math.round(e.hz)} Hz sound. The chirp is about ${Math.round(ref)} Hz.`;return}
+ if(last&&now-last>10000){const g=(now-last)/1000;S.gap=S.gap?Math.min(S.gap,g):g}
+ last=now;
+ if(!here){say('Heard a chirp, but no room was selected.','Tap the room you are in and wait for the next one.');save();return}
+ S.reads.push({room:here,db:e.db,hz:e.hz,clip:e.clip,t:now});
+ say(`Got it in ${here}. Go to the next room and tap it.`,`${Math.round(e.hz)} Hz chirp${e.clip?', too loud to measure exactly, so it is very close':''}`);
+ here=null;save();render()}
+let ev=null,low=0,F,T;
+function tick(){
+ an.getFloatFrequencyData(F);an.getFloatTimeDomainData(T);
+ const w=ctx.sampleRate/an.fftSize,a=Math.round(2000/w),z=Math.round(4500/w);let k=a;
+ for(let i=a;i<=z;i++)if(F[i]>F[k])k=i;
+ const db=F[k],now=performance.now();if(!isFinite(db))return;
+ const tonal=db>-90&&db-med(F.slice(a,z+1))>20;
+ let clip=false;for(const v of T)if(Math.abs(v)>.985){clip=true;break}
+ if(ev){
+  if(tonal&&Math.abs(k-ev.k)<=3&&db>ev.db-10){ev.end=now;ev.n++;ev.clip||=clip;if(db>ev.db){ev.db=db;ev.k=k}}
+  else if(now-ev.end>40){const d=ev.end-ev.t,e=ev;ev=null;low=db;if(e.n>1&&d>=28&&d<2500)heard({db:e.db,hz:e.k*w,clip:e.clip})}
+ }else{if(tonal&&db>low+10)ev={t:now,end:now,n:1,k,db,clip};else low=Math.min(low+.05,db)}
+ const l=Math.max(0,Math.min(1,(db+95)/70));
+ document.querySelectorAll('.ring').forEach((r,i)=>r.style.opacity=Math.max(0,Math.min(1,l*3-i)));
+ $('led').setAttribute('fill',ev?'#ff2a0a':'#b9aeaa')}
+function off(){clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());ctx?.close();stream=ctx=null;ev=null;here=null;last=0;$('go').textContent='Turn on microphone';$('test').hidden=true;$('warn').textContent='';document.querySelectorAll('.ring').forEach(r=>r.style.opacity=0);$('led').setAttribute('fill','#b9aeaa');say('Microphone is off. Your readings are kept.');render()}
+$('go').onclick=async()=>{
+ if(stream)return off();$('go').disabled=true;
+ const C=window.AudioContext||window.webkitAudioContext;ctx=new C();ctx.resume();
+ try{
+  if(!navigator.mediaDevices)throw{name:'NotAllowedError'};
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  await ctx.resume();an=ctx.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=0;ctx.createMediaStreamSource(stream).connect(an);
+  F=new Float32Array(an.frequencyBinCount);T=new Float32Array(an.fftSize);low=0;
+  const tr=stream.getAudioTracks()[0];tr.onended=off;
+  $('warn').textContent=tr.getSettings?.().autoGainControl===true?'This phone adjusts its microphone volume by itself, so small differences between rooms are less reliable.':'';
+  timer=setInterval(tick,15);$('go').textContent='Turn off microphone';$('test').hidden=false;waiting();render();
+  try{await navigator.wakeLock?.request('screen')}catch{}
+ }catch(e){ctx?.close();ctx=stream=null;
+  e.name==='NotFoundError'?say('No microphone was found on this device.'):say('The microphone is not available here.','Allow microphone access for this site in your browser settings, then tap again. If you opened this inside another app, use Safari or Chrome instead.')}
+ $('go').disabled=false};
+$('test').onclick=()=>{testing=Date.now()+3000;const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=3100;g.gain.value=.4;o.connect(g).connect(ctx.destination);o.start(ctx.currentTime+.1);o.stop(ctx.currentTime+.35);say('Playing a test beep…','If nothing happens, turn up the volume and turn off silent mode.')};
+$('add').onsubmit=e=>{e.preventDefault();const n=$('name').value.trim();if(n&&!S.rooms.includes(n))S.rooms.push(n);$('name').value=S.draft='';save();render()};
+$('name').value=S.draft;$('name').oninput=()=>{S.draft=$('name').value;save()};
+$('undo').onclick=()=>{S.reads.pop();save();render()};
+$('clear').onclick=()=>{S.reads=[];S.gap=0;save();render()};
+$('calm').onclick=()=>{beeps=[];$('danger').hidden=true};
+setInterval(()=>{if(stream&&here&&last)$('sub').textContent=`Last chirp ${Math.round((Date.now()-last)/1000)} s ago`+(S.gap?`, usually every ${Math.round(S.gap)} s`:'')},1000);
+render()}</script></body></html>
